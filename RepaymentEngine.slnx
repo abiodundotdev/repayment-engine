@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RepaymentEngine.Api/RepaymentEngine.Api.csproj" />
+    <Project Path="src/RepaymentEngine.Domain/RepaymentEngine.Domain.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/RepaymentEngine.Tests/RepaymentEngine.Tests.csproj" />
+  </Folder>
+</Solution>

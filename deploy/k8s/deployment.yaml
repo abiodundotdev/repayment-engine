@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: repayment-engine
+  labels: { app: repayment-engine }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: repayment-engine }
+  template:
+    metadata:
+      labels: { app: repayment-engine }
+    spec:
+      containers:
+        - name: repayment-engine
+          image: ghcr.io/abiodundotdev/repayment-engine:latest
+          ports: [{ containerPort: 8080 }]
+          envFrom:
+            - secretRef: { name: repayment-engine-secrets }
+          env:
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.observability:4317" }
+            - { name: Kafka__BootstrapServers, value: "kafka.kafka:9092" }
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /health/ready, port: 8080 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health/live, port: 8080 }
+            periodSeconds: 20
+      volumes:
+        - { name: tmp, emptyDir: {} }
